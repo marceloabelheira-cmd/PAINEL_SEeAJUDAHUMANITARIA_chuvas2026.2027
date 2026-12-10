@@ -724,12 +724,24 @@ DEC.forEach(d => { d.id = d.id || slug(d.m); d.det = DET[d.id] || null; });
    2) AJUDA HUMANITÁRIA — Informações sobre ajuda humanitária
    ===================================================================== */
 /* Registros de cada envio (preencher conforme as informações chegarem) */
-const AHDET = {};
-const AH = [];
+const AHDET = {
+  "ah-tangua": {
+    tit:"Mobilização para Emergência Humanitária/DGDEC · Tanguá",
+    mat:[["150","colchões"],["30","fardos de água mineral (180 unidades)"],["150","kits enxoval"]],
+    rel:["<b>14/11/2026, saída às 8h30:</b> retirada do material na CApLog/SEDEC (Av. Geremário Dantas, 109, Tanque, Jacarepaguá), com destino ao Município de Tanguá.",
+         "<b>Termo de doação:</b> nº 262/2026 – SEDEC.",
+         "<b>Entrega:</b> Rua Silva Souza dos Santos, lote 12, quadra 02, Pinhão, Tanguá (galpão pichado)."]
+  }
+};
+const AH = [
+  {id:"ah-tangua", data:"14/nov", ano:"2026", mun:["Tanguá"], oc:"Vendaval", desc:"150 colchões, 30 fardos de água mineral (180 unidades) e 150 kits enxoval · Termo nº 262/2026"}
+];
 AH.forEach(a => { if(a.itens) a.mun = a.itens.map(x=>x[1]); });
 
 /* Tabela padronizada: uma linha por município/envio. pg = página de "Mais informações" */
-const AH_ROWS = [];
+const AH_ROWS = [
+  {d:"14/nov", m:"Tanguá", oc:"Vendaval", ds:"150 colchões, 30 fardos de água mineral (180 unidades) e 150 kits enxoval · Termo nº 262/2026", pg:"ah-tangua"}
+];
 const AH_MUN = [...new Set(AH_ROWS.map(r=>r.m))];
 const AH_ENVIOS = AH_ROWS.length;
 const ahDe = m => AH.filter(a=>a.mun.includes(m));
@@ -1290,7 +1302,7 @@ function renderHome(){
           <p>Envios de kits e materiais de ajuda humanitária aos municípios atingidos, com ocorrência, descrição e registros.</p>
           ${AH_ENVIOS ? `<div class="mun">${amostraAH}</div>
           <div class="big">
-            <div><b>${AH_MUN.length}</b><span>municípios atendidos</span></div>
+            <div><b>${AH_MUN.length}</b><span>município${AH_MUN.length===1?"":"s"} atendido${AH_MUN.length===1?"":"s"}</span></div>
             <div><b>${AH_ENVIOS}</b><span>envios registrados</span></div>
           </div>` : `<div class="big"><span class="wait">Informações em levantamento</span></div>`}
           <span class="go">Ver ajuda humanitária →</span>
@@ -1404,7 +1416,7 @@ function renderAH(){
     <section class="in dhead">
       <a class="back" href="#inicio">← Início</a>
       <h1>Informações sobre ajuda humanitária</h1>
-      <div class="dmeta"><span>Ciclo 2026/2027</span>${AH_ENVIOS?`<span>${AH_MUN.length} municípios atendidos</span><span>${AH_ENVIOS} envios registrados</span>`:"<span>em levantamento</span>"}</div>
+      <div class="dmeta"><span>Ciclo 2026/2027</span>${AH_ENVIOS?`<span>${AH_MUN.length} município${AH_MUN.length===1?"":"s"} atendido${AH_MUN.length===1?"":"s"}</span><span>${AH_ENVIOS} envios registrados</span>`:"<span>em levantamento</span>"}</div>
     </section>
     <section class="in">
       ${TDS.length?`<a class="gline" href="#ajuda-resumo" style="border-left-color:var(--ah);margin:0 0 14px"><span class="eyebrow" style="color:var(--ah)">Resumo dos Termos de Doação</span><span>Totais por material e por município, com os ${TDS.length} termos da Planilha de Controle</span><b style="color:var(--ah)">Ver →</b></a>`:""}
@@ -1443,9 +1455,9 @@ function renderAHDet(a){
           ${R.porMun?`<div class="text"><h3>${esc(R.tit)}</h3><h4>${new Set(R.porMun.map(r=>r[0])).size} municípios atendidos · ${R.porMun.length} entregas</h4>${R.rel.map(p=>`<p>${p}</p>`).join("")}</div>`:`<div class="text"><h3>Material enviado</h3><h4>${esc(R.tit)}</h4><dl class="mat">${R.mat.filter(m=>m[0]!=="—").map(([n,t])=>`<div><dt>${n}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl></div>`}
           ${R.porMun?`<div class="tblwrap" style="margin-top:0"><table class="tbl stack"><thead><tr><th>Município</th><th>Termos</th><th>Material enviado</th></tr></thead><tbody>${R.porMun.map(([m,t,x])=>`<tr><td class="mn">${esc(m)}</td><td class="dt">${esc(t)}</td><td>${esc(x)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="text">${R.rel.map(p=>`<p>${p}</p>`).join("")}${R.links?`<div class="btns" style="margin-top:14px">${R.links.map(([t,u])=>`<a class="btn" href="${u}" target="_blank" rel="noopener">📰 ${esc(t)} ↗</a>`).join("")}</div>`:""}</div>`}
         </div>
-        <h3 style="font-family:var(--display);font-stretch:80%;font-size:1.4rem;margin:30px 0 0">Registros do SIMEO</h3>
-        <p class="src" style="margin-top:4px">Clique na imagem para ampliar. Telefones e documentos pessoais foram ocultados.</p>
-        ${R.imgs.map(([s2,a2])=>`<div class="gallery solo" style="margin-top:10px">${ph(s2,a2)}</div>`).join("")}`
+        ${R.imgs?`<h3 style="font-family:var(--display);font-stretch:80%;font-size:1.4rem;margin:30px 0 0">Registros do SIMEO</h3>
+        <p class="src" style="margin-top:4px">Clique na imagem para ampliar. Telefones e documentos pessoais foram ocultados.</p>`:`<p class="src" style="margin-top:18px">Fotos e registros do SIMEO deste envio ainda não recebidos.</p>`}
+        ${(R.imgs||[]).map(([s2,a2])=>`<div class="gallery solo" style="margin-top:10px">${ph(s2,a2)}</div>`).join("")}`
       : `<div class="empty"><b>Fotos e detalhes em preparação</b><p>Os registros deste envio serão publicados em breve.</p></div>`}
       ${decs.length?`<p class="note">Decreto de Situação de Emergência: ${decs.map(d=>`<a href="#${d.id}" style="color:var(--navy);font-weight:700">${esc(d.m)}</a>`).join(", ")}.</p>`:''}
       <nav class="pn" aria-label="Outros envios">
